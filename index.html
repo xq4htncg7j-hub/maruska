@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Applicazione di Maruska</title>
+
+<style>
+  :root{
+    --bg:#f4f6f8;
+    --card:#ffffff;
+    --text:#0f172a;
+    --muted:#64748b;
+    --border:#e5e7eb;
+    --ok:#16a34a;
+    --radius:22px;
+    --shadow:0 14px 35px rgba(0,0,0,.10);
+    --font:-apple-system, system-ui, Segoe UI, Roboto, Helvetica, Arial;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    font-family:var(--font);
+    background:var(--bg);
+    color:var(--text);
+    padding:18px;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+  }
+
+  /* blocco principale: NON deve mai “sbordare” */
+  .container{
+    width:100%;
+    max-width:720px;            /* non enorme su desktop */
+    margin:18px auto;
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:28px 22px;
+    overflow:hidden;            /* taglia qualsiasi cosa provi a uscire */
+  }
+
+  h1{
+    margin:0 0 26px 0;
+    text-align:center;
+    font-size:34px;
+    letter-spacing:.6px;
+    font-weight:900;
+  }
+
+  .row{
+    margin-bottom:26px;
+  }
+
+  label{
+    display:block;
+    font-weight:900;
+    font-size:28px;
+    letter-spacing:.4px;
+    margin-bottom:10px;
+  }
+
+  /* input “pulito”, niente numeri a destra dentro la stessa riga */
+  input{
+    width:100%;
+    display:block;
+    padding:18px 18px;
+    font-size:26px;
+    border-radius:18px;
+    border:2px solid var(--border);
+    outline:none;
+    background:#fff;
+    text-align:right;
+    max-width:100%;
+  }
+  input:focus{
+    border-color:#93c5fd;
+    box-shadow:0 0 0 4px rgba(59,130,246,.18);
+  }
+  input::placeholder{
+    color:#c0c6d1;
+  }
+
+  .resultBox{
+    width:100%;
+    border-radius:18px;
+    border:2px solid var(--border);
+    padding:18px 18px;
+    font-size:34px;
+    font-weight:1000;
+    text-align:right;
+    color:var(--ok);
+    background:#fff;
+  }
+
+  /* mobile: dimensioni più umane */
+  @media (max-width: 520px){
+    .container{ padding:22px 16px; border-radius:20px; }
+    h1{ font-size:26px; margin-bottom:20px; }
+    label{ font-size:22px; }
+    input{ font-size:20px; padding:14px 14px; border-radius:16px; }
+    .resultBox{ font-size:28px; padding:14px 14px; border-radius:16px; }
+    .row{ margin-bottom:20px; }
+  }
+</style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>APPLICAZIONE DI MARUSKA</h1>
+
+    <div class="row">
+      <label for="costo">COSTO TOTALE</label>
+      <input id="costo" inputmode="decimal" placeholder="" value="">
+    </div>
+
+    <div class="row">
+      <label for="netto">NETTO BONIFICATO</label>
+      <input id="netto" inputmode="decimal" placeholder="" value="">
+    </div>
+
+    <div class="row">
+      <label>IL TUO RISULTATO</label>
+      <div id="risultato" class="resultBox">0,00 €</div>
+    </div>
+  </div>
+
+<script>
+  function parseItalianNumber(v){
+    const s = String(v ?? "").trim();
+    if (!s) return 0;
+
+    // Accetta: 10000 | 10.000 | 10.000,50 | 10000,50
+    let x = s.replace(/\s+/g, "");
+
+    if (x.includes(",")) {
+      x = x.replace(/\./g, "").replace(",", ".");
+    } else {
+      // se sembra migliaia (10.000) lo tratto come migliaia
+      if (/^\d{1,3}(\.\d{3})+$/.test(x)) x = x.replace(/\./g, "");
+    }
+
+    const n = Number(x);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function formatEUR(n){
+    return new Intl.NumberFormat("it-IT", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(n) + " €";
+  }
+
+  function calcola(){
+    const costo = parseItalianNumber(document.getElementById("costo").value);
+    const netto = parseItalianNumber(document.getElementById("netto").value);
+
+    // ((Costo * 1,03) - (Netto * 1,35)) * 0,9
+    const risultato = ((costo * 1.03) - (netto * 1.35)) * 0.9;
+
+    document.getElementById("risultato").textContent = formatEUR(risultato);
+  }
+
+  document.getElementById("costo").addEventListener("input", calcola);
+  document.getElementById("netto").addEventListener("input", calcola);
+
+  // all'apertura: campi vuoti, risultato a 0
+  calcola();
+</script>
+</body>
+</html>
